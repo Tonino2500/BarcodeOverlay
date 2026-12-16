@@ -29,7 +29,10 @@ public class OverlayService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        showOrUpdateOverlay();
+        try {
+            showOrUpdateOverlay();
+        } catch (Exception ignored) {
+        }
         return START_STICKY;
     }
 
@@ -40,6 +43,10 @@ public class OverlayService extends Service {
         String barcodeText = prefs.getString("barcode_value", "1234567890");
 
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
+        if (windowManager == null) {
+            return;
+        }
+
         DisplayMetrics metrics = getResources().getDisplayMetrics();
 
         // Altezza esatta di 5 mm in pixel dello schermo
@@ -67,7 +74,6 @@ public class OverlayService extends Service {
         tvClearText.setEllipsize(TextUtils.TruncateAt.END);
         tvClearText.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
 
-        // Dimensione testo proporzionata all'altezza di 5 mm (in px per evitare scaling densità inatteso)
         float textPx = Math.max(8f, heightPx * 0.65f);
         tvClearText.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
 
