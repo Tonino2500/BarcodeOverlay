@@ -6,13 +6,16 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.Typeface;
 import android.os.IBinder;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 public class OverlayService extends Service {
 
@@ -39,23 +42,47 @@ public class OverlayService extends Service {
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         DisplayMetrics metrics = getResources().getDisplayMetrics();
 
-        // Conversione esatta di 5 mm in pixel dello schermo
+        // Altezza esatta di 5 mm in pixel dello schermo
         int heightPx = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, 5f, metrics));
         if (heightPx < 4) {
             heightPx = 4;
         }
 
         int screenWidth = metrics.widthPixels;
-        int barcodeTargetWidth = (int) (screenWidth * 0.75f);
+        int leftPaddingPx = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, 2f, metrics));
+        int barcodeTargetWidth = (int) (screenWidth * 0.65f);
 
         containerView = new LinearLayout(this);
+        containerView.setOrientation(LinearLayout.HORIZONTAL);
         containerView.setBackgroundColor(Color.WHITE);
-        containerView.setGravity(Gravity.CENTER);
+        containerView.setGravity(Gravity.CENTER_VERTICAL);
+        containerView.setPadding(leftPaddingPx, 0, leftPaddingPx, 0);
 
+        // Testo in chiaro sulla sinistra
+        TextView tvClearText = new TextView(this);
+        tvClearText.setText(barcodeText);
+        tvClearText.setTextColor(Color.BLACK);
+        tvClearText.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        tvClearText.setSingleLine(true);
+        tvClearText.setEllipsize(TextUtils.TruncateAt.END);
+        tvClearText.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+
+        // Dimensione testo proporzionata all'altezza di 5 mm (in px per evitare scaling densità inatteso)
+        float textPx = Math.max(8f, heightPx * 0.65f);
+        tvClearText.setTextSize(TypedValue.COMPLEX_UNIT_PX, textPx);
+
+        LinearLayout.LayoutParams textParams = new LinearLayout.LayoutParams(
+                0,
+                heightPx,
+                1.0f
+        );
+        containerView.addView(tvClearText, textParams);
+
+        // Codice a barre lineare accanto al testo
         ImageView imageView = new ImageView(this);
         Bitmap bmp = Code128Generator.encode(barcodeText, barcodeTargetWidth, heightPx);
         imageView.setImageBitmap(bmp);
-        imageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        imageView.setScaleType(ImageView.ScaleType.FIT_END);
 
         LinearLayout.LayoutParams imgParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
