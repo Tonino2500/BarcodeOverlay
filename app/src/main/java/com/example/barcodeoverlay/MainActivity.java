@@ -14,6 +14,7 @@ public class MainActivity extends Activity {
     private static final String PREFS_NAME = "BarcodePrefs";
     private static final String KEY_PASSWORD = "admin_password";
     private static final String KEY_BARCODE = "barcode_value";
+    private static final String KEY_ENABLED = "overlay_enabled";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,6 +50,7 @@ public class MainActivity extends Activity {
 
                 SharedPreferences.Editor editor = prefs.edit();
                 editor.putString(KEY_BARCODE, newCode);
+                editor.putBoolean(KEY_ENABLED, true);
 
                 String newPass = etNewPassword.getText().toString().trim();
                 if (newPass.length() > 0) {
@@ -73,6 +75,10 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "Password errata", Toast.LENGTH_SHORT).show();
                     return;
                 }
+
+                SharedPreferences.Editor editor = prefs.edit();
+                editor.putBoolean(KEY_ENABLED, false);
+                editor.commit();
 
                 etPassword.setText("");
                 stopService(new Intent(MainActivity.this, OverlayService.class));
